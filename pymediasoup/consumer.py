@@ -2,7 +2,7 @@ import logging
 from typing import Optional, Any
 from aiortc import RTCRtpReceiver, MediaStreamTrack
 from pyee import AsyncIOEventEmitter
-from pydantic import BaseModel
+from pydantic.v1 import BaseModel
 from .errors import InvalidStateError
 from .emitter import EnhancedEventEmitter
 from .rtp_parameters import MediaKind, RtpParameters
@@ -203,6 +203,7 @@ class Consumer(EnhancedEventEmitter):
         if not self._track:
             return
 
-        self._track.remove_listener("ended", self._onTrackEnded)
-
-        self._track.stop()
+        try:
+            self._track.stop()
+        except Exception:
+            pass
