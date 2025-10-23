@@ -6,9 +6,11 @@ class Error(Exception):
 
 class UnsupportedError(Error):
     def __init__(self, message):
+        super().__init__(message)
         self.message = message
 
 
 class InvalidStateError(Error):
     def __init__(self, message):
+        super().__init__(message)
         self.message = message
