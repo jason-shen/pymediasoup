@@ -79,11 +79,12 @@ class Transport(EnhancedEventEmitter):
 
         if options.additionalSettings:
             additionalSettings = options.additionalSettings.copy(deep=True)
-            del additionalSettings["iceServers"]
-            del additionalSettings["iceTransportPolicy"]
-            del additionalSettings["bundlePolicy"]
-            del additionalSettings["rtcpMuxPolicy"]
-            del additionalSettings["sdpSemantics"]
+            # Safely remove keys that may not exist
+            additionalSettings.pop("iceServers", None)
+            additionalSettings.pop("iceTransportPolicy", None)
+            additionalSettings.pop("bundlePolicy", None)
+            additionalSettings.pop("rtcpMuxPolicy", None)
+            additionalSettings.pop("sdpSemantics", None)
         else:
             additionalSettings = None
 
@@ -500,7 +501,7 @@ class Transport(EnhancedEventEmitter):
         @producer.on("@getstats")
         async def on_getstats():
             if self._closed:
-                return InvalidStateError("closed")
+                raise InvalidStateError("closed")
             return await self._handler.getSenderStats(producer.localId)
 
     def _handleConsumer(self, consumer: Consumer):
@@ -514,7 +515,7 @@ class Transport(EnhancedEventEmitter):
         @consumer.on("@getstats")
         async def on_getstats():
             if self._closed:
-                return InvalidStateError("closed")
+                raise InvalidStateError("closed")
             return await self._handler.getReceiverStats(consumer.localId)
 
     def _handleDataProducer(self, dataProducer: DataProducer):

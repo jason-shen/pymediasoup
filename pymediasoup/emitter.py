@@ -7,6 +7,10 @@ class EnhancedEventEmitter(AsyncIOEventEmitter):
 
     async def emit_for_results(self, event, *args, **kwargs):
         results = []
+        # Check if the event has any listeners
+        if event not in self._events or not self._events[event]:
+            return results
+
         for f in list(self._events[event].values()):
             try:
                 result = await f(*args, **kwargs)
